@@ -61,8 +61,8 @@ Entra ID: API app, login app, GitHub deploy app
   The check runs at sign-in and on every token use.
 - **Infrastructure:** Terraform, two stacks. `infra/bootstrap` — state storage,
   Entra apps, GitHub OIDC. `infra/terraform` — everything else.
-- **Cost:** roughly $5–12 per month, mostly ACR Basic (~$5) plus the always-on
-  replica. Storage costs cents; logs are capped at 0.2 GB per day
+- **Cost:** roughly $5–12 per month, mostly ACR Basic (~$5); more only while a
+  replica is kept up. Storage costs cents; logs are capped at 0.2 GB per day
   (`docs/costs.md`).
 
 ## 3. Implemented and verified
@@ -100,9 +100,10 @@ Problems found and fixed during the real deployment (tests did not catch them):
 
 1. **Publishing readiness:** license, security policy, README polish and GitHub
    repository settings (tracked in the hub as a task).
-2. **Claude.ai connector:** refresh tokens can fail after a cold start. The
-   always-on replica (`min_replicas = 1`) and OAuth outcome logging
-   (`oauth_http`, `oauth_reject`) were added to diagnose and avoid this.
+2. **Claude.ai connector:** refresh tokens can fail after a cold start. OAuth
+   outcome logging (`oauth_http`, `oauth_reject`) was added to diagnose this. The
+   always-on replica that avoided it is off since 2026-12-30 (owner decision, cost);
+   set `min_replicas = 1` if it comes back.
 3. **Per-agent identity:** the agent label (`X-Collab-Agent`) is self-declared.
 
 ## 5. Everyday use

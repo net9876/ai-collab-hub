@@ -122,10 +122,11 @@ to Azure AI Search (free tier) — a later phase.
 
 ## Replicas and statelessness
 
-`min_replicas = 1` (default since 2026-10-04): one idle replica stays up, because
-the ~18 s cold start of scale-to-zero broke connector setup and token refresh.
-`min_replicas = 0` is still possible (cheapest; the first call after idle waits,
-the startup probe allows 60 s). `max_replicas = 2`. The server is stateless
+`min_replicas = 0` (default, owner decision 2026-12-30): no replica runs when nobody
+calls; the first call after idle waits about 18 s (the startup probe allows 60 s).
+From 2026-10-04 to 2026-12-30 it was 1, because that cold start broke a connector setup
+and probably a token refresh. Go back to 1 if connectors lose their sign-in again. A
+running bridge polls every 45 s and so keeps a replica up (`docs/costs.md`). `max_replicas = 2`. The server is stateless
 (`stateless_http=True`, JSON responses), so any replica can serve any request
 and clients do not depend on sticky sessions.
 

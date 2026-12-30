@@ -112,12 +112,13 @@ variable "app_memory" {
 
 variable "min_replicas" {
   description = <<-EOT
-    Replicas kept running. 1 (default, ~$4-6/month idle) avoids the ~18 s cold start that
-    broke a ChatGPT connector setup and is the suspected cause of a Claude.ai token refresh
-    failure (2026-10-04). 0 = scale to zero (cheapest; first call after idle waits).
+    Replicas kept running. 0 (default, owner decision 2026-12-30) = scale to zero: the first
+    call after idle waits ~18 s. That cold start broke a ChatGPT connector setup and is the
+    suspected cause of a Claude.ai token refresh failure (2026-10-04); set 1 (~$4-6/month
+    idle) if connectors lose their sign-in again.
   EOT
   type        = number
-  default     = 1
+  default     = 0
 }
 
 variable "max_replicas" {
